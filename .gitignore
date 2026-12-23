@@ -1,0 +1,9 @@
+.svelte-kit
+build
+node_modules
+test-results
+vision/.venv
+vision/data
+vision/runs
+vision/__pycache__
+static/vision/ort

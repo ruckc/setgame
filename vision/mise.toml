@@ -1,0 +1,8 @@
+# Tools for training the card detector. Only needed here, so the app's CI doesn't install them.
+[tools]
+python = "3.12"
+uv = "latest"
+
+[tasks.setup]
+description = "Install PyTorch (CPU build; use `uv sync --extra cu128` for an NVIDIA GPU) and friends into vision/.venv"
+run = "uv sync --extra cpu"
