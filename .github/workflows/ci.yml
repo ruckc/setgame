@@ -1,0 +1,65 @@
+name: CI
+
+# Every push is checked on the enzarb runners. A push to main that passes is built and published to GitHub Pages,
+# which serves it at https://set.ruck.io (static/CNAME).
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Check, test and build
+    runs-on: enzarb
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.7
+      - name: Restore installed packages
+        id: deps
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json', 'mise.toml') }}
+      - name: Install packages
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: mise run install
+      - run: mise run check
+      - run: mise run test
+      - name: Build
+        env:
+          APP_VERSION: ${{ github.sha }}
+        run: mise run build
+      - name: Keep the site for Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: enzarb
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://set.ruck.io
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

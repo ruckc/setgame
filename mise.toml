@@ -1,0 +1,23 @@
+# Run `mise install`, then `mise run dev`.
+[tools]
+node = "26.15.0"
+
+[tasks.install]
+description = "Install dependencies exactly as locked"
+run = "npm ci"
+
+[tasks.dev]
+description = "Dev server"
+run = "npm run dev"
+
+[tasks.check]
+description = "Type-check the app"
+run = "npm run check"
+
+[tasks.test]
+description = "Unit tests: the rules and the photo decoder"
+run = "npm test"
+
+[tasks.build]
+description = "Build the static site into build/"
+run = "npm run build"

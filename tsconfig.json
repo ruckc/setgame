@@ -1,0 +1,11 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
+		"skipLibCheck": true,
+		"strict": true,
+		"types": ["$app/types", "node"]
+	},
+	"include": ["src", "tests", "*.ts"]
+}
