@@ -7,3 +7,4 @@ vision/data
 vision/runs
 vision/__pycache__
 static/vision/ort
+*.tmp.*
