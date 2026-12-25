@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { Button, Callout, Container, Heading, Spinner, Switch } from '@ruckc/truss-ui';
+	import { Badge, Button, Callout, Container, Heading, Spinner, Switch } from '@ruckc/truss-ui';
 	import CardFace from '#lib/CardFace.svelte';
 	import { describe } from '#lib/set.ts';
 	import { look, NotReady, type Look } from '#lib/vision/eyes.ts';
 
 	// Playing with a real deck: photograph the table, and the device finds the cards, reads them and shows any triples.
 	const COLOURS = ['#2f6fdb', '#e0a100', '#d43f9a', '#13a3a3', '#7b5cd6', '#e5632a'];
-	const SURE = 0.5;
+	// A card read with less confidence than this is marked, and a triple that needs it is only a maybe.
+	const SURE = 0.8;
 
 	let input: HTMLInputElement;
 	let photo = $state<string | null>(null);
@@ -43,6 +44,7 @@
 		const k = shown.findIndex((t) => t.includes(card));
 		return k < 0 ? null : COLOURS[(chosen ?? k) % COLOURS.length];
 	};
+	const sureCount = $derived(result ? result.triples.filter((t) => t.every((i) => result!.cards[i].sure >= SURE)).length : 0);
 	const unsure = $derived(result ? result.cards.filter((c) => c.sure < SURE).length : 0);
 	const pts = (q: [number, number][]) => q.map((p) => p.join(',')).join(' ');
 </script>
@@ -51,7 +53,7 @@
 
 <Container size="md">
 	<div class="page">
-		<Heading level={1}>Helper</Heading>
+		<div class="title"><Heading level={1}>Helper</Heading><Badge>Beta</Badge></div>
 		<p class="muted">Take a photo of the cards on the table, from above if you can. Your device finds the cards and checks for triples. The photo never leaves it.</p>
 
 		<input bind:this={input} type="file" accept="image/*" capture="environment" onchange={pick} hidden />
@@ -70,8 +72,11 @@
 			<div class="verdict" role="status">
 				{#if !result.cards.length}
 					<strong>No cards found.</strong> Try again closer, with the whole table in the frame and less glare.
+				{:else if sureCount}
+					<strong>{sureCount === 1 ? 'There is a triple.' : `There are ${sureCount} triples.`}</strong>{#if result.triples.length > sureCount}<span class="muted"> And {result.triples.length - sureCount} maybe.</span>{/if}
+					<span class="muted">{result.cards.length} cards read{unsure ? `, ${unsure} uncertain` : ''}.</span>
 				{:else if result.triples.length}
-					<strong>{result.triples.length === 1 ? 'There is a triple.' : `There are ${result.triples.length} triples.`}</strong>
+					<strong>Maybe {result.triples.length === 1 ? 'a triple' : `${result.triples.length} triples`}.</strong> <span class="muted">Some of the cards in it weren't read for certain: check the ones outlined in red.</span>
 					<span class="muted">{result.cards.length} cards read{unsure ? `, ${unsure} uncertain` : ''}.</span>
 				{:else}
 					<strong>No triple here.</strong> <span class="muted">Deal three more. ({result.cards.length} cards read{unsure ? `, ${unsure} uncertain, so check those` : ''}.)</span>
@@ -128,6 +133,7 @@
 	.small { font-size: 0.85rem; }
 	.actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 	.verdict { font-size: 1.15rem; }
+	.title { display: flex; align-items: center; gap: 0.75rem; }
 	.photo { position: relative; border-radius: 12px; overflow: hidden; background: var(--tr-surface-container); }
 	.photo img { display: block; width: 100%; height: auto; }
 	.photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
