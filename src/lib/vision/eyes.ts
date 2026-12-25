@@ -35,7 +35,10 @@ export async function look(file: Blob): Promise<Look> {
 		const best = r.probs.map((p) => p.indexOf(Math.max(...p)));
 		return { ...r, card: card({ count: best[0], colour: best[1], shape: best[2], fill: best[3] }), sure: r.probs.reduce((s, p) => s * Math.max(...p), 1) };
 	});
-	return { cards, triples: triples(cards.map((c) => c.card)), backend: reply.backend ?? '' };
+	// Most certain first: a triple is as certain as its least certain card.
+	const weakest = (t: number[]) => Math.min(...t.map((i) => cards[i].sure));
+	const found = triples(cards.map((c) => c.card)).sort((a, b) => weakest(b) - weakest(a));
+	return { cards, triples: found, backend: reply.backend ?? '' };
 }
 
 /** Triples among the cards read, as index triples. Two finds of the same card can't both be in one. */

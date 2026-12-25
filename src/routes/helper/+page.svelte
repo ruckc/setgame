@@ -112,6 +112,7 @@
 				<div class="triple">
 					<span class="dot" style="background: {COLOURS[(chosen ?? k) % COLOURS.length]}"></span>
 					{#each t as i (i)}<div class="mini" title={describe(result.cards[i].card)}><CardFace card={result.cards[i].card} uid="t{k}-{i}" /></div>{/each}
+					{#if t.some((i) => result!.cards[i].sure < SURE)}<span class="muted small">maybe</span>{/if}
 				</div>
 			{/each}
 			{#if showAll}
