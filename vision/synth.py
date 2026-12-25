@@ -50,13 +50,16 @@ def render_card(count, colour, shape, fill, rng, S=2):
     paper = np.array([255, 255, 255], np.float32) - rng.uniform(0, 18) * rng.uniform(.6, 1, 3)
     img = np.empty((H, W, 3), np.float32); img[:] = paper
     ink = np.clip(INK[colour] * rng.uniform(.85, 1.12) + rng.normal(0, 10, 3), 0, 255)
-    sw, sh = W * rng.uniform(.6, .7), W * rng.uniform(.27, .33)
-    gap = sh * rng.uniform(1.25, 1.45)
+    sw, sh = W * rng.uniform(.45, .8), W * rng.uniform(.2, .36)
+    gap = sh * rng.uniform(1.12, 1.7)
+    gap = min(gap, H * .86 / (count + 1) if count else gap)  # keep all symbols on the card
+    sh = min(sh, gap / 1.08)
+    cy0 = rng.uniform(-.04, .04) * H
     n = count + 1
     lw = max(1, int(round(W * rng.uniform(.012, .02))))
     stripe_gap = W * rng.uniform(.022, .032); stripe_w = max(1, int(round(W * rng.uniform(.005, .009))))
     for k in range(n):
-        cy = H / 2 + (k - (n - 1) / 2) * gap
+        cy = H / 2 + cy0 + (k - (n - 1) / 2) * gap
         p = shape_poly(shape, sw, sh, rng) + [W / 2, cy]
         pts = np.round(p * 16).astype(np.int32)  # 4 bits of sub-pixel precision
         if fill == 0:
