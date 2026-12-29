@@ -1,0 +1,25 @@
+{
+	"id": "/",
+	"name": "Triples",
+	"short_name": "Triples",
+	"description": "Find three cards where every feature is all the same or all different. Easy and normal games, and a photo helper for real cards.",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"display_override": ["standalone"],
+	"orientation": "any",
+	"background_color": "#2c1650",
+	"theme_color": "#2c1650",
+	"categories": ["games", "entertainment"],
+	"icons": [
+		{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+		{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+	],
+	"shortcuts": [
+		{ "name": "Easy game", "url": "/play/easy", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+		{ "name": "Normal game", "url": "/play/normal", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+		{ "name": "Photo helper", "url": "/helper", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+	]
+}

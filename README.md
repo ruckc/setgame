@@ -5,6 +5,8 @@ each in three kinds; three cards are a triple when each feature is all the same 
 
 - **Easy**: the 27 solid cards.
 - **Normal**: all 81 cards.
+- **Install**: it is a PWA (manifest, icons, service worker). Add it to the home screen to play full screen; the
+  games then work offline. The helper downloads its models on first use and keeps them.
 - **Helper**: photograph real cards on a table; the device finds and reads them and shows any triples. It runs two
   small models with ONNX Runtime Web (WebGPU, or WebAssembly where WebGPU isn't available), and the photo never leaves
   the device. The models are trained on synthetic photos: see [vision/README.md](vision/README.md).
